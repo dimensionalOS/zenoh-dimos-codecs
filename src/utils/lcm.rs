@@ -16,6 +16,11 @@ impl<'a> Lcm<'a> {
         Ok(Lcm { body: payload, position: 8 })
     }
 
+    /// Bytes read so far, fingerprint included.
+    pub(crate) fn position(&self) -> usize {
+        self.position
+    }
+
     pub(crate) fn take(&mut self, length: usize) -> Result<&'a [u8]> {
         let end = self.position.checked_add(length).context("LCM length overflow")?;
         ensure!(end <= self.body.len(), "LCM message truncated (need {end} bytes, have {})", self.body.len());

@@ -25,6 +25,8 @@
 //! Depth and point clouds are zstd-compressed by default ([`MessageEncoding::default_compress`](zenoh_gateway::MessageEncoding::default_compress)); zenoh-gateway's
 //! client decodes them into `msg.decoded` with no codec code in the page.
 
+/// Sample aggregates for `ServerBuilder::aggregate` (dimos transforms at [`aggregates::DEFAULT_TF_MAX_HZ`]).
+pub mod aggregates;
 pub mod codecs;
 /// Choosing a decoder for a source bitstream: the fastest one *this process* can reach.
 pub mod decoders;

@@ -5488,7 +5488,7 @@ dependencies = [
 
 [[package]]
 name = "zenoh-dimos-codecs"
-version = "0.3.15"
+version = "0.3.16"
 dependencies = [
  "anyhow",
  "env_logger",
@@ -5531,9 +5531,9 @@ dependencies = [
 
 [[package]]
 name = "zenoh-gateway"
-version = "0.5.40"
+version = "0.5.43"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc8daf57053e34adb92dd53e2b7516888db9ee8fb511c7e1e7be195ec169d34b"
+checksum = "eec203f93e3ecf6b2ca75eea7a46f6151384909e9cacd234cd1d3e8fad0db5d7"
 dependencies = [
  "anyhow",
  "async-trait",

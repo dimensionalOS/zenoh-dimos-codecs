@@ -1,6 +1,6 @@
 [package]
 name = "zenoh-dimos-codecs"
-version = "0.3.15"
+version = "0.3.16"
 edition = "2024"
 rust-version = "1.88"
 description = "zenoh-gateway codecs for ROS 2 and dimos images, compressed video (H.264, H.265, AV1), depth and point clouds, plus hardware H.264 encoders (macOS VideoToolbox, GStreamer: Jetson nvv4l2h264enc, NVENC, VAAPI) with a fallback to software"
@@ -25,7 +25,7 @@ av1-asm = ["rav1d/asm"]
 turbojpeg = ["dep:turbojpeg"]
 
 [dependencies]
-zenoh-gateway = "0.5.40"
+zenoh-gateway = "0.5.43"
 anyhow = "1"
 # encodeOptions
 serde_json = "1"
@@ -59,7 +59,7 @@ libc = "0.2"
 
 [dev-dependencies]
 # tests/h265_passthrough runs the Rust client against an in-process server
-zenoh-gateway = { version = "0.5.40", features = ["client"] }
+zenoh-gateway = { version = "0.5.43", features = ["client"] }
 tokio = { version = "1", features = ["full"] }
 env_logger = "0.11"
 

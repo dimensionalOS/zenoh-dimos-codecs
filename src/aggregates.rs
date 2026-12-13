@@ -1,15 +1,4 @@
-//! Sample aggregates for [`ServerBuilder::aggregate`](zenoh_gateway::ServerBuilder::aggregate): a key published
-//! faster than it is worth sending goes as one message an interval with the latest of everything in it.
-//!
-//! ```no_run
-//! # async fn run() -> anyhow::Result<()> {
-//! let mut builder = zenoh_gateway::Server::builder();
-//! for (aggregate, max_hz) in zenoh_dimos_codecs::aggregates::all(zenoh_dimos_codecs::aggregates::DEFAULT_TF_MAX_HZ) {
-//!     builder = builder.aggregate(aggregate, max_hz);
-//! }
-//! # Ok(())
-//! # }
-//! ```
+//! Aggregates for `ServerBuilder::aggregate`: `for (a, hz) in aggregates::all(DEFAULT_TF_MAX_HZ) { builder = builder.aggregate(a, hz) }`.
 
 use crate::utils::lcm::Lcm;
 use anyhow::{Result, ensure};
@@ -17,19 +6,15 @@ use std::ops::Range;
 use std::sync::Arc;
 use zenoh_gateway::{Aggregator, SampleAggregate};
 
-/// What transforms are sent at most, a second, unless a deployment says otherwise: above what a page draws, below the
-/// kilohertz some publishers send at. `f64::INFINITY` sends every sample as published.
+/// Most transform messages a second unless a deployment sets its own (Jeff's choice); `f64::INFINITY` = no cap.
 pub const DEFAULT_TF_MAX_HZ: f64 = 120.0;
 
-/// dimos `tf2_msgs.TFMessage` (LCM over zenoh, keys ending `tf2_msgs.TFMessage`): each message sent is the latest
-/// transform of every parent→child edge that came since the last, in the order each edge first came. A publisher
-/// sending a few edges a message at 1 kHz reaches a page as one message an interval, never missing an edge that a
-/// skipped sample carried.
+/// dimos `tf2_msgs.TFMessage` (keys ending `tf2_msgs.TFMessage`): each send is the latest transform per edge since the last.
 pub struct DimosLcmTf;
 
 const TF_FINGERPRINT: [u8; 8] = [0xc2, 0xb8, 0xa1, 0xc3, 0x3a, 0x89, 0x23, 0xec];
 /// translation (x, y, z) and rotation (x, y, z, w), f64 each
-const TRANSFORM_BYTES: usize = 7 * 8;
+const TRANSFORM_BYTES: usize = 7 * size_of::<f64>();
 
 /// A transform's (parent, child) and where its bytes are.
 type Edge = ((String, String), Range<usize>);
@@ -90,8 +75,7 @@ impl Aggregator for LatestPerEdge {
     }
 }
 
-/// Every aggregate here and the most each may send a second, for `ServerBuilder::aggregate`: transforms at
-/// `tf_max_hz` ([`DEFAULT_TF_MAX_HZ`] unless a deployment says otherwise; infinite sends every sample as published).
+/// Every aggregate here with its most sends a second (transforms at `tf_max_hz`), for `ServerBuilder::aggregate`.
 pub fn all(tf_max_hz: f64) -> Vec<(Arc<dyn SampleAggregate>, f64)> {
     vec![(Arc::new(DimosLcmTf), tf_max_hz)]
 }
